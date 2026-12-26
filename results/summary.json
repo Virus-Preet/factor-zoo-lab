@@ -1,0 +1,67 @@
+{
+  "dataset": {
+    "n_predictors": 212,
+    "n_months": 1200,
+    "first_month": "1926-01-30",
+    "last_month": "2025-12-31"
+  },
+  "full_sample": {
+    "median_t": 3.486,
+    "median_abs_t": 3.486,
+    "n_abs_t_ge_1_96": 174,
+    "n_abs_t_ge_3_0": 134,
+    "n_negative_mean": 6,
+    "n_abs_t_ge_1_96_nw": 167
+  },
+  "replication_insample": {
+    "n": 212,
+    "n_within_official_rounding": 212,
+    "max_abs_diff": 0.004975
+  },
+  "multiple_testing": {
+    "alpha": 0.05,
+    "hlz_t_gt_3_0": 134,
+    "bonferroni": 96,
+    "holm": 102,
+    "bh": 167,
+    "by": 149,
+    "by_min_abs_t": 2.765,
+    "bh_min_abs_t": 2.108,
+    "bonf_min_abs_t": 3.746
+  },
+  "bootstrap": {
+    "B": 5000,
+    "seed": 20261226,
+    "iid": {
+      "threshold_95": 3.442,
+      "n_pass": 107,
+      "p_max": 0.0001999600079984003
+    },
+    "block": {
+      "block": 12,
+      "threshold_95": 4.074,
+      "n_pass": 85,
+      "p_max": 0.0001999600079984003
+    }
+  },
+  "dependence": {
+    "mean_pairwise_corr_all": 0.044,
+    "n_pairs_all": 22366,
+    "balanced_months": 300,
+    "balanced_predictors": 194,
+    "mean_pairwise_corr_balanced": 0.047,
+    "effective_independent_balanced": 12.3
+  },
+  "post_publication": {
+    "n_with_post_sample": 211,
+    "min_post_months": 60,
+    "median_decay_ratio": 0.423,
+    "mean_decay_ratio": 0.464,
+    "frac_decay_negative": 0.12,
+    "mean_ins_bp": 68.8,
+    "mean_post_bp": 33.5,
+    "median_ins_t": 3.3,
+    "median_post_t": 1.37,
+    "frac_ins_sig_survive_post": 0.403
+  }
+}

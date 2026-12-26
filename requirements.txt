@@ -1,0 +1,9 @@
+# Versions that produced the committed results/ and figures/
+numpy==2.5.4
+pandas==3.1.1
+scipy==1.18.1
+matplotlib==3.11.2
+pyarrow==26.0.1
+openpyxl==3.1.5
+requests==2.34.2
+pytest==9.2.0
