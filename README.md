@@ -1,5 +1,9 @@
 # Factor Zoo Replication Lab
 
+[![CI](https://github.com/Virus-Preet/factor-zoo-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Virus-Preet/factor-zoo-lab/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Reproduces 212/212 published t-stats](https://img.shields.io/badge/replication-212%2F212%20t--stats-brightgreen)](#validation-exact-replication-of-the-published-t-statistics)
+
 A replication of the factor-zoo multiple-testing problem on the full public
 Chen–Zimmermann *Open Source Asset Pricing* panel: **212 long-short predictors,
 1,200 months (1926-01 → 2025-12)**. Every predictor gets a t-statistic, five
