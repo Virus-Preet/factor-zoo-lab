@@ -1,0 +1,47 @@
+name: Propose a change
+description: A correction to the method, a test, a figure, or closing one of the documented limitations
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing, read the README's Limitations section. Several things that
+        look like omissions are deliberate scope — no transaction costs, ragged
+        per-predictor histories, a curated rather than exhaustive zoo — and they are
+        already recorded as issues labelled `known-limitation`.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing today
+      description: The observable state, not the fix you have in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: done
+    attributes:
+      label: What would count as done
+      description: A command that passes, or a test that would fail before and pass after.
+      placeholder: '`python -m pytest -q tests/...` passes; before the change it fails on ...'
+    validations:
+      required: true
+
+  - type: textarea
+    id: cost
+    attributes:
+      label: What it costs
+      description: >-
+        Seconds added to the tests job, any new dependency, and every number in
+        README.md or results/ that moves as a result of it.
+
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: Prior reading
+      options:
+        - label: I read the Limitations section and no existing open issue covers this
+          required: true
+        - label: I am willing to open the pull request
+          required: false

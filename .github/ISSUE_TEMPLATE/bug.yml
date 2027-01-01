@@ -1,0 +1,68 @@
+name: Something does not reproduce
+description: A README number that does not come out, an artefact that disagrees with the prose, or a test that fails
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository's product is a set of numbers that reproduce, so a report
+        that one does not is the most useful issue you can file here.
+
+        Paste raw output instead of summarising it, and name the file the
+        expectation came from (`README.md`, `results/summary.json`,
+        `results/factor_stats.csv`).
+
+  - type: textarea
+    id: commands
+    attributes:
+      label: The exact commands you ran
+      description: From a fresh clone if you can manage it, environment activation included.
+      render: shell
+      placeholder: |
+        python3 -m venv .venv && source .venv/bin/activate
+        pip install -r requirements.txt
+        python -m pytest -q
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Raw output. Truncating a traceback usually removes the line that explains it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and where that is written
+      description: Quote the sentence, table row or assertion, with its file.
+      placeholder: README.md, "Validation" section — the maximum absolute difference against the official t-statistics.
+    validations:
+      required: true
+
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: Output of `git rev-parse --short HEAD`.
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system and the output of `python -VV`.
+
+  - type: checkboxes
+    id: inputs
+    attributes:
+      label: Inputs
+      options:
+        - label: I ran `python src/fetch_data.py` or `python run_all.py`, so `data/raw/` was populated
+          required: false
+        - label: This is about a fresh clone, not a tree I had already run the pipeline in
+          required: false
