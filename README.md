@@ -78,12 +78,19 @@ difference of **0.004975** — i.e. the source's own two-decimal rounding.
 
 ```
 $ pytest -q
-15 passed
+56 passed, 1 skipped
 ```
 
+57 tests. The skip is the end-to-end replication check, which needs the
+git-ignored inputs in `data/raw/` — run `python src/fetch_data.py` and it runs
+too. `tests/test_readme.py` pins the line above against what pytest really
+reports, in both data states.
+
 `tests/test_stats.py` also checks the t-statistic against
-`scipy.stats.ttest_1samp`, each correction against its definition, and the
-bootstrap's observed statistics against the direct computation.
+`scipy.stats.ttest_1samp`, each correction against hand-computed values as well
+as its own definition, and the bootstrap's observed statistics against the direct
+computation. `tests/test_analysis.py` covers the survival table, the summary
+block and the units on a synthetic panel, so it runs without the inputs.
 
 ## Method
 
@@ -177,11 +184,13 @@ live in `data/raw/` (git-ignored, re-downloaded from the pinned commit on a
 fresh clone); results and figures are committed.
 
 ```
-src/fetch_data.py   pinned download + sha256 manifest
-src/stats.py        t-stats, corrections, joint bootstrap null
-src/analysis.py     survival table + summary.json
-src/figures.py      six figures
-tests/test_stats.py unit tests + end-to-end replication check
+src/fetch_data.py       pinned download + sha256 manifest
+src/stats.py            t-stats, corrections, joint bootstrap null
+src/analysis.py         survival table + summary.json
+src/figures.py          six figures
+tests/test_stats.py     unit tests + end-to-end replication check
+tests/test_analysis.py  survival table, summary block, units in
+tests/test_readme.py    README claims pinned to the tree
 ```
 
 ## Limitations
