@@ -20,9 +20,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src import analysis
-from src import figures
-from src import stats as st
+from src import analysis, figures
 
 ROOT = analysis.ROOT
 ALPHA = analysis.ALPHA
