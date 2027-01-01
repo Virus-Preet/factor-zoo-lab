@@ -7,7 +7,12 @@
 # not selected -- line length is ungated here and in .editorconfig, because
 # hundreds of committed lines carry wide tabular and formula output.
 
+# `line-length` is not a limit here, it is the width ruff's isort wraps at. 120
+# leaves the existing import blocks alone; at ruff's default 88 the gate would
+# rewrite every wide one into one-name-per-line and bury the findings.
+
 target-version = "py313"
+line-length = 120
 
 [lint]
 select = ["E4", "E7", "E9", "F", "I"]
