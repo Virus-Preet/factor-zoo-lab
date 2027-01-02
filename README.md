@@ -78,13 +78,13 @@ difference of **0.004975** — i.e. the source's own two-decimal rounding.
 
 ```
 $ pytest -q                                   # fresh clone, data/raw/ absent
-90 passed, 1 skipped
+95 passed, 1 skipped
 
 $ python src/fetch_data.py && pytest -q       # with the inputs fetched
-91 passed
+96 passed
 ```
 
-91 tests. The one skip is the end-to-end replication check, which needs the
+96 tests. The one skip is the end-to-end replication check, which needs the
 git-ignored inputs in `data/raw/` — fetch them and it runs too.
 `tests/test_readme.py` pins both lines above against what pytest really reports
 in each data state.
@@ -94,7 +94,7 @@ in each data state.
 as its own definition, and the bootstrap's observed statistics against the direct
 computation. `tests/test_analysis.py` covers the survival table, the summary
 block and the units on a synthetic panel, so it runs without the inputs.
-`tests/test_repro.py` (33 cases) turns the reproducibility gate described under
+`tests/test_repro.py` (38 cases) turns the reproducibility gate described under
 [Reproduce](#reproduce) against deliberate edits — copies of the committed
 artefacts, tampered one field at a time, so a gate that silently passes
 everything cannot survive it.
@@ -205,8 +205,11 @@ python -m src.repro --baseline baseline --out repro-receipt.json   # exit 1 on d
 Every artefact is graded `identical`, `within-tolerance` or `drift`. A number may
 move by one step in its own last written digit: two floats that round to adjacent
 values are one bit of reduction order apart, which is what BLAS and libm do
-between platforms. Counts, dates, labels, column names and row order get no such
-allowance — a survivor count off by one is a result change, and the job fails.
+between platforms. A number written without a fractional digit gets no allowance at
+all: in `factor_stats.csv` a count and a measurement are both just text, and the
+decimal point is the only thing that tells them apart. Counts, dates, labels, column
+names and row order are therefore exact — a survivor count off by one is a result
+change, and the job fails — and so is a cell that stops being a finite number.
 Figures are graded on pixel geometry instead of bytes, because PNG output depends
 on the renderer build; their SHA-256s are recorded either way. The receipt also
 carries the environment under test and the digest of every raw input the rebuild

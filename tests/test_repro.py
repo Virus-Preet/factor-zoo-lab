@@ -124,7 +124,9 @@ def test_type_change_without_value_change_is_drift(tmp_path):
 def test_a_non_finite_rebuild_is_drift(tmp_path):
     baseline, work = tree(tmp_path)
     patch_json(work, '"median_t": 3.486,', '"median_t": NaN,')
-    assert verdict_of(baseline, work)["verdict"] == "drift"
+    receipt = verdict_of(baseline, work)
+    assert receipt["verdict"] == "drift"
+    assert repro.NOT_FINITE_WHY in json.dumps(receipt["artefacts"])
 
 
 def test_equal_json_documents_with_reordered_keys_are_identical(tmp_path):
@@ -150,6 +152,52 @@ def test_csv_change_beyond_the_last_digit_is_drift(tmp_path):
     baseline, work = tree(tmp_path)
     patch_csv_cell(work, "14.4376", "14.4476")
     assert verdict_of(baseline, work)["verdict"] == "drift"
+
+
+def test_csv_count_cell_off_by_one_is_drift(tmp_path):
+    """`n_months` is a count, but in a CSV every cell is a string, so the only thing
+    that can tell it from a measurement is that it was written without a fractional
+    digit. Without that check a panel losing one month read as within-tolerance."""
+    baseline, work = tree(tmp_path)
+    patch_csv_cell(work, "1187", "1188")
+    art = [a for a in verdict_of(baseline, work)["artefacts"] if a["path"] == "results/factor_stats.csv"][0]
+    assert art["status"] == "drift"
+    assert art["worst_fields"][0]["why"] == repro.INTEGRAL_WHY
+    assert art["worst_fields"][0]["field"] == "row 1 col n_months"
+
+
+def test_csv_year_cell_is_drift(tmp_path):
+    """A publication year is a label that happens to be an integer."""
+    baseline, work = tree(tmp_path)
+    patch_csv_cell(work, "Hartzmark and Salomon,2013,", "Hartzmark and Salomon,2014,")
+    assert verdict_of(baseline, work)["verdict"] == "drift"
+
+
+def test_csv_non_finite_cell_is_drift_not_a_crash(tmp_path):
+    """A rebuild that divides by a zero standard deviation writes `nan` where a
+    number was. The tolerance is one step in a digit, which `nan` has none of, so
+    it must land in drift instead of raising inside the comparator."""
+    baseline, work = tree(tmp_path)
+    patch_csv_cell(work, "14.4376", "nan")
+    receipt = verdict_of(baseline, work)
+    assert receipt["verdict"] == "drift"
+    assert repro.NOT_FINITE_WHY in json.dumps(receipt["artefacts"])
+
+
+def test_json_count_message_names_the_kind_of_value(tmp_path):
+    """A red run has to say why, and 'not a number' is the wrong reason for 167->166."""
+    baseline, work = tree(tmp_path)
+    patch_json(work, '"bh": 167,', '"bh": 166,')
+    art = [a for a in verdict_of(baseline, work)["artefacts"] if a["status"] == "drift"][0]
+    assert art["worst_fields"][0]["why"] == repro.INTEGRAL_WHY
+
+
+def test_json_non_finite_is_drift_not_a_crash(tmp_path):
+    baseline, work = tree(tmp_path)
+    patch_json(work, '"median_t": 3.486,', '"median_t": Infinity,')
+    receipt = verdict_of(baseline, work)
+    assert receipt["verdict"] == "drift"
+    assert repro.NOT_FINITE_WHY in json.dumps(receipt["artefacts"])
 
 
 def test_csv_row_order_is_not_a_tolerance(tmp_path):

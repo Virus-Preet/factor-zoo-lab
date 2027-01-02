@@ -19,8 +19,11 @@ Every artefact gets one of three verdicts, and the receipt takes the worst:
 The middle level is what makes the gate usable instead of fragile. Two numbers
 that round to adjacent values at the precision the artefact was written with can
 be one bit apart in the float underneath, which is what BLAS and libm reduction
-order do between platforms. Counts, strings and booleans get no such allowance:
-166 survivors where 167 was committed is a result change, not noise.
+order do between platforms. A number written without a fractional digit gets no such
+allowance — the tolerance is one step in a digit it does not have — so 167 survivors
+staying 167 is a result, not a rounding: `factor_stats.csv` holds `n_months` and
+publication years as text, and a reader cannot tell a count from a measurement there.
+Strings, dates, column sets and row order are exact for the same reason.
 """
 from __future__ import annotations
 
@@ -83,12 +86,56 @@ def _number(token: str) -> Decimal | None:
         return None
 
 
+
+def _is_integral(value: Decimal) -> bool:
+    """Written without a fractional digit, so there is nothing to be one step of.
+
+    NaN and infinity have a non-integer exponent, so they are not integral; they are
+    also never within tolerance, which the caller checks with `is_finite`.
+    """
+    exp = value.as_tuple().exponent
+    return isinstance(exp, int) and exp >= 0
+
+
+INTEGRAL_WHY = "integral value: a count or label has no last fractional digit to be one step of"
+LAST_STEP_WHY = "differs by more than one step in the last written digit"
+NOT_FINITE_WHY = "the rebuild did not produce a finite number"
+
+
+def _tolerated(x: Decimal, y: Decimal) -> bool:
+    """Whether a difference between two written numbers is inside the allowance."""
+    if not (x.is_finite() and y.is_finite()):
+        return False
+    if _is_integral(x) or _is_integral(y):
+        return False
+    return abs(x - y) <= max(_ulp(x), _ulp(y))
+
+
 def _show(value) -> str:
     if isinstance(value, Decimal):
         return format(value, "f") if -6 < value.as_tuple().exponent <= 0 else str(value)
     if isinstance(value, (dict, list)):
         return f"<{type(value).__name__} len {len(value)}>"
     return json.dumps(value, default=str)
+
+
+def _leaf_why(a, b) -> str:
+    """Why a pair of differing leaves falls outside the documented allowance.
+
+    Integers reach this as Python `int`s, since only floats are parsed as Decimal —
+    which is what keeps a count out of the tolerance the message explains. A bare
+    `float` here can only be the NaN or Infinity token, which json parses directly.
+    """
+    nums = [v if isinstance(v, Decimal)
+            else Decimal(str(v)) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+            for v in (a, b)]
+    if nums[0] is None or nums[1] is None:
+        return "labels, dates and flags get no tolerance"
+    if not (nums[0].is_finite() and nums[1].is_finite()):
+        return NOT_FINITE_WHY
+    if _is_integral(nums[0]) or _is_integral(nums[1]):
+        return INTEGRAL_WHY
+    return LAST_STEP_WHY
 
 
 # ---- results/*.json ---------------------------------------------------------
@@ -136,19 +183,16 @@ def diff_json(baseline: Path, rebuilt: Path, rel: str, max_worst: int = 8) -> Fi
         elif type(a) is type(b) and a == b:
             state["exact"] += 1
             return
-        if isinstance(a, Decimal) and isinstance(b, Decimal):
+        if isinstance(a, Decimal) and isinstance(b, Decimal) and _tolerated(a, b):
             gap, tol = abs(a - b), max(_ulp(a), _ulp(b))
-            if gap <= tol:
-                state["allowed"] += 1
-                frac = float(gap / tol)
-                if frac >= state["nearest"]["tolerance_used"]:
-                    state["nearest"] = {"field": path, "committed": _show(a), "rebuilt": _show(b),
-                                        "tolerance_used": frac}
-                return
+            state["allowed"] += 1
+            frac = float(gap / tol)
+            if frac >= state["nearest"]["tolerance_used"]:
+                state["nearest"] = {"field": path, "committed": _show(a), "rebuilt": _show(b),
+                                    "tolerance_used": frac}
+            return
         breaks.append({"field": path, "committed": _show(a), "rebuilt": _show(b),
-                       "why": "differs by more than one step in the last written digit"
-                       if isinstance(a, Decimal) and isinstance(b, Decimal) else
-                       "not a number: labels, counts and flags get no tolerance"})
+                       "why": _leaf_why(a, b)})
 
     list(walk(old, new, "$"))
     hashes_match = sha256(baseline) == sha256(rebuilt)
@@ -189,13 +233,15 @@ def diff_csv(baseline: Path, rebuilt: Path, rel: str, max_worst: int = 8) -> Fin
             state["exact"] += 1
             return
         x, y = _number(a), _number(b)
-        if x is not None and y is not None and abs(x - y) <= max(_ulp(x), _ulp(y)):
-            state["allowed"] += 1
-            return
-        breaks.append({"field": where, "committed": a, "rebuilt": b,
-                       "why": "differs by more than one step in the last written digit"
-                       if x is not None and y is not None
-                       else "not a number: labels and flags get no tolerance"})
+        if x is not None and y is not None:
+            if _tolerated(x, y):
+                state["allowed"] += 1
+                return
+            why = (NOT_FINITE_WHY if not (x.is_finite() and y.is_finite()) else
+                   INTEGRAL_WHY if _is_integral(x) or _is_integral(y) else LAST_STEP_WHY)
+        else:
+            why = "labels and flags get no tolerance"
+        breaks.append({"field": where, "committed": a, "rebuilt": b, "why": why})
 
     if len(old_rows) != len(new_rows):
         breaks.append({"field": "shape", "committed": f"{len(old_rows)} rows",
