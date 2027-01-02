@@ -77,14 +77,17 @@ one-sample t-statistic on that window reproduces the official `tstat` column of
 difference of **0.004975** — i.e. the source's own two-decimal rounding.
 
 ```
-$ pytest -q
-89 passed, 1 skipped
+$ pytest -q                                   # fresh clone, data/raw/ absent
+90 passed, 1 skipped
+
+$ python src/fetch_data.py && pytest -q       # with the inputs fetched
+91 passed
 ```
 
-90 tests. The skip is the end-to-end replication check, which needs the
-git-ignored inputs in `data/raw/` — run `python src/fetch_data.py` and it runs
-too. `tests/test_readme.py` pins the line above against what pytest really
-reports, in both data states.
+91 tests. The one skip is the end-to-end replication check, which needs the
+git-ignored inputs in `data/raw/` — fetch them and it runs too.
+`tests/test_readme.py` pins both lines above against what pytest really reports
+in each data state.
 
 `tests/test_stats.py` also checks the t-statistic against
 `scipy.stats.ttest_1samp`, each correction against hand-computed values as well
