@@ -78,10 +78,10 @@ difference of **0.004975** — i.e. the source's own two-decimal rounding.
 
 ```
 $ pytest -q
-56 passed, 1 skipped
+89 passed, 1 skipped
 ```
 
-57 tests. The skip is the end-to-end replication check, which needs the
+90 tests. The skip is the end-to-end replication check, which needs the
 git-ignored inputs in `data/raw/` — run `python src/fetch_data.py` and it runs
 too. `tests/test_readme.py` pins the line above against what pytest really
 reports, in both data states.
@@ -91,6 +91,10 @@ reports, in both data states.
 as its own definition, and the bootstrap's observed statistics against the direct
 computation. `tests/test_analysis.py` covers the survival table, the summary
 block and the units on a synthetic panel, so it runs without the inputs.
+`tests/test_repro.py` (33 cases) turns the reproducibility gate described under
+[Reproduce](#reproduce) against deliberate edits — copies of the committed
+artefacts, tampered one field at a time, so a gate that silently passes
+everything cannot survive it.
 
 ## Method
 
@@ -183,14 +187,39 @@ With the inputs cached the whole pipeline runs in about 5 seconds. Raw inputs
 live in `data/raw/` (git-ignored, re-downloaded from the pinned commit on a
 fresh clone); results and figures are committed.
 
+### The reproducibility receipt
+
+`run_all.py` *overwrites* `results/` and `figures/`, so a green `pytest` after it
+proves the regenerated files are self-consistent — it never sees what was
+committed. `src/repro.py` closes that gap, and the weekly `reproduce` job runs it
+against a snapshot taken before the rebuild:
+
+```bash
+mkdir baseline && cp -R results figures baseline/
+python run_all.py
+python -m src.repro --baseline baseline --out repro-receipt.json   # exit 1 on drift
+```
+
+Every artefact is graded `identical`, `within-tolerance` or `drift`. A number may
+move by one step in its own last written digit: two floats that round to adjacent
+values are one bit of reduction order apart, which is what BLAS and libm do
+between platforms. Counts, dates, labels, column names and row order get no such
+allowance — a survivor count off by one is a result change, and the job fails.
+Figures are graded on pixel geometry instead of bytes, because PNG output depends
+on the renderer build; their SHA-256s are recorded either way. The receipt also
+carries the environment under test and the digest of every raw input the rebuild
+consumed, so a claim about this repo can be tied to a specific run.
+
 ```
 src/fetch_data.py       pinned download + sha256 manifest
 src/stats.py            t-stats, corrections, joint bootstrap null
 src/analysis.py         survival table + summary.json
 src/figures.py          six figures
+src/repro.py            committed-vs-rebuilt receipt
 tests/test_stats.py     unit tests + end-to-end replication check
 tests/test_analysis.py  survival table, summary block, units in
 tests/test_readme.py    README claims pinned to the tree
+tests/test_repro.py     the receipt gate, tamper-tested
 ```
 
 ## Limitations
