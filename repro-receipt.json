@@ -1,0 +1,90 @@
+{
+  "verdict": "identical",
+  "summary": "8 artefacts: 8 identical, 0 within-tolerance, 0 drift",
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "commit": "6a35a4fff9f8dba0c32a9a1251030be54a391622"
+  },
+  "pipeline_seconds": 12.0,
+  "inputs": {
+    "dataset": "OpenSourceAP/CrossSection",
+    "release": "Data-Release-2026.10",
+    "commit": "ad1dfba5a6d80c4ce53ce6b8127f5a949dda1e40",
+    "license": "CC-BY-4.0",
+    "files": {
+      "PredictorLSretWide.parquet": {
+        "bytes": 1439671,
+        "sha256": "fc01df25d4383153cb3ae9e0dd730cc34b6d15a5207abeff09f34beda45bca58"
+      },
+      "SignalDoc.csv": {
+        "bytes": 183100,
+        "sha256": "0ceb11020c2138c2477b732948beaac2e67ccaad8428753e3a79af2bb5ea0178"
+      },
+      "PredictorSummary.xlsx": {
+        "bytes": 1070303,
+        "sha256": "69bb3bcbbeadaec6c2052602b085a45c9a1c4629d9e93dc07270b59353616ad6"
+      }
+    }
+  },
+  "artefacts": [
+    {
+      "path": "results/factor_stats.csv",
+      "status": "identical",
+      "detail": "all 8268 cells equal as written",
+      "sha256_committed": "106ab6d8985a0dfa336f4b4b74ab7a82dcc364cf15611f4b79e6291fbb880d07",
+      "sha256_rebuilt": "106ab6d8985a0dfa336f4b4b74ab7a82dcc364cf15611f4b79e6291fbb880d07"
+    },
+    {
+      "path": "results/summary.json",
+      "status": "identical",
+      "detail": "all 47 fields equal as written",
+      "sha256_committed": "a689b47603ee6ffbe3e166241a6790a67a82ce38fa4175f8abd01c20a34e3905",
+      "sha256_rebuilt": "a689b47603ee6ffbe3e166241a6790a67a82ce38fa4175f8abd01c20a34e3905"
+    },
+    {
+      "path": "figures/fig1_ordered_surface_3d.png",
+      "status": "identical",
+      "detail": "2000x1280 px, byte-identical",
+      "sha256_committed": "f7cd4b2b68fa5a12b13040b154d55caaf2f8394941a93a31729856e2dff98ebc",
+      "sha256_rebuilt": "f7cd4b2b68fa5a12b13040b154d55caaf2f8394941a93a31729856e2dff98ebc"
+    },
+    {
+      "path": "figures/fig2_ordered_surface_heatmap.png",
+      "status": "identical",
+      "detail": "1900x1040 px, byte-identical",
+      "sha256_committed": "20b62602056989eb0b5f9714e2300b385256835ca8519a66eda0429ed1d78e72",
+      "sha256_rebuilt": "20b62602056989eb0b5f9714e2300b385256835ca8519a66eda0429ed1d78e72"
+    },
+    {
+      "path": "figures/fig3_tstat_thresholds.png",
+      "status": "identical",
+      "detail": "1800x960 px, byte-identical",
+      "sha256_committed": "2ee317111688e152383de9b1a555044556175a9487842f70c7f27c2b7a4e904d",
+      "sha256_rebuilt": "2ee317111688e152383de9b1a555044556175a9487842f70c7f27c2b7a4e904d"
+    },
+    {
+      "path": "figures/fig4_survival_counts.png",
+      "status": "identical",
+      "detail": "1800x880 px, byte-identical",
+      "sha256_committed": "c138cb0f78945e21947e931817f06b83f4ef09049465346a3c1f51da0bbac0e8",
+      "sha256_rebuilt": "c138cb0f78945e21947e931817f06b83f4ef09049465346a3c1f51da0bbac0e8"
+    },
+    {
+      "path": "figures/fig5_survivor_paths.png",
+      "status": "identical",
+      "detail": "1800x960 px, byte-identical",
+      "sha256_committed": "164732af13a264348d3634cdbf4397948a2ed490c4c6708b01ebaef631689332",
+      "sha256_rebuilt": "164732af13a264348d3634cdbf4397948a2ed490c4c6708b01ebaef631689332"
+    },
+    {
+      "path": "figures/fig6_post_publication_decay.png",
+      "status": "identical",
+      "detail": "2100x920 px, byte-identical",
+      "sha256_committed": "92c57c0e48f0225f3c31e2c8eeac94b7b36771c09ff72ab9ea463936a667eec0",
+      "sha256_rebuilt": "92c57c0e48f0225f3c31e2c8eeac94b7b36771c09ff72ab9ea463936a667eec0"
+    }
+  ]
+}

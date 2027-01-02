@@ -29,18 +29,45 @@ Work on `main` after `v1.0.0` (published 2026-12-30, tagging `d62e464`).
   block against the tree (`5656902`). Closes #1.
 - `ruff.toml` and a `ruff check` step in the CI `tests` job, with ruff pinned to
   0.17.5 because the rule set shifts between releases (`3e0ced2`, `c185665`).
+- `src/repro.py`: compares a rebuild against the committed artefacts and writes a
+  receipt (`repro-receipt.json`) carrying the verdict, the environment, the raw-input
+  digests and the pipeline wall clock. Until now nothing in the repo ever made that
+  comparison: `run_all.py` overwrites `results/` and `figures/`, so the `pytest` run
+  inside the `reproduce` job only checked the regenerated files against themselves.
+- `tests/test_repro.py`: 33 cases that tamper with copies of this repo's own
+  artefacts, one field at a time — a survivor count off by one, a reordered CSV row,
+  a figure with a new pixel size, a dropped file, an invented file. The gate is the
+  thing under test, so a comparator that passed everything would fail here
+  (`bb44dbd`).
+- The `reproduce` job now snapshots `results/` and `figures/` before the rebuild,
+  gates the job on the receipt, and publishes it in the run summary (`50a819f`,
+  `6a35a4f`). First end-to-end proof, CI run 53310964281 on `6a35a4f`,
+  `ubuntu-latest`, Python 3.13.18, numpy 2.5.4, pandas 3.1.1: **8 artefacts
+  identical, 0 drift** — 47 JSON fields, 8,268 CSV cells and all six figures
+  byte-for-byte — with `pipeline_seconds` 12 s including the 2.7 MB fetch.
 
 ### Fixed
 
 - `README.md` published a test count that no checkout produced — 15 against a
   fresh clone's 14 passed + 1 skipped — and nothing failed when the two drifted.
   Now pinned (`5656902`, issue #1).
+- The README pin above only worked in one of the two data states. It compared the
+  single `$ pytest -q` line against *this checkout's* state, and the only job that
+  has `data/raw/` present is `reproduce` — where it failed on that job's first-ever
+  run, asking the README to print `91 passed`. The README now shows both commands
+  with their own line, the test checks each against the state it labels, and a
+  second test reads the "exactly one data-gated skip" assumption back out of the
+  test sources instead of trusting it (`88bd5f3`).
 
 ### Changed
 
 - Import blocks sorted; `from src import stats as st` removed from
   `tests/test_analysis.py` as unused (`7899df8`). No behaviour change; the suite
   reported 56 passed, 1 skipped before and after.
+- The `reproduce` job's suite step is renamed to "Check the regenerated artefacts
+  are self-consistent" and moved below the receipt, so a broken documentation pin
+  can no longer hide the drift answer (`6a35a4f`). `timeout-minutes: 30` added:
+  a hung HuggingFace download previously had six hours to sit on.
 
 ## [1.0.0] - 2026-12-30
 

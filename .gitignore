@@ -4,5 +4,4 @@ __pycache__/
 .venv/
 .DS_Store
 data/raw/
-repro-receipt.json
 baseline/

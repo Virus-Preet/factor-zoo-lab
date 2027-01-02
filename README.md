@@ -186,9 +186,8 @@ python run_all.py      # fetch (~2.7 MB, pinned commit) -> analyse -> figures
 pytest -q
 ```
 
-With the inputs cached the whole pipeline runs in about 5 seconds. Raw inputs
-live in `data/raw/` (git-ignored, re-downloaded from the pinned commit on a
-fresh clone); results and figures are committed.
+Raw inputs live in `data/raw/` (git-ignored, re-downloaded from the pinned commit
+on a fresh clone); results and figures are committed.
 
 ### The reproducibility receipt
 
@@ -212,6 +211,20 @@ Figures are graded on pixel geometry instead of bytes, because PNG output depend
 on the renderer build; their SHA-256s are recorded either way. The receipt also
 carries the environment under test and the digest of every raw input the rebuild
 consumed, so a claim about this repo can be tied to a specific run.
+
+[`repro-receipt.json`](repro-receipt.json) is kept in the tree as the last
+verified result — CI run
+[53310964281](https://github.com/Virus-Preet/factor-zoo-lab/actions/runs/53310964281)
+on `6a35a4f`, `ubuntu-latest`, Python 3.13.18, numpy 2.5.4, pandas 3.1.1:
+
+> **identical** — 8 artefacts, 0 within-tolerance, 0 drift: all 47 fields of
+> `results/summary.json`, all 8,268 cells of `results/factor_stats.csv`, and all
+> six figures byte-for-byte. The figures matching on the byte level is the
+> surprising half; that part is not gated, only recorded.
+
+The same run's `pipeline_seconds` is **12 s** cold, the 2.7 MB fetch included.
+With the inputs cached it is about 5 s — 4.8 s measured locally at the pinned
+versions on macOS/arm64, in the same session as the CI number above.
 
 ```
 src/fetch_data.py       pinned download + sha256 manifest
