@@ -63,12 +63,6 @@ jobs:
           python run_all.py
           echo "pipeline_seconds=$((SECONDS - start))" >> "$GITHUB_ENV"
 
-      # The suite re-derives from data/raw/ and checks internal consistency, which
-      # is a different claim from "equal to what was committed" — that is the step
-      # below, and it fails the job on drift.
-      - name: Check the regenerated artefacts are self-consistent
-        run: python -m pytest -q
-
       - name: Receipt — regenerated against committed
         env:
           PIPELINE_SECONDS: ${{ env.pipeline_seconds }}
@@ -77,6 +71,13 @@ jobs:
           # fabricated one.
           if [ -n "${PIPELINE_SECONDS:-}" ]; then timing="--pipeline-seconds $PIPELINE_SECONDS"; fi
           python -m src.repro --baseline baseline --out repro-receipt.json ${timing:-}
+
+      # A different claim from the step above: the suite re-derives from data/raw/
+      # and checks the regenerated files are internally consistent, which says
+      # nothing about matching what was committed. Ordered after the receipt so a
+      # broken README pin still leaves the drift answer on record.
+      - name: Check the regenerated artefacts are self-consistent
+        run: python -m pytest -q
 
       - name: Publish the receipt in the run summary
         if: always()
