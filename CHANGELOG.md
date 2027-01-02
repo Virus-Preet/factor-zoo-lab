@@ -48,6 +48,18 @@ Work on `main` after `v1.0.0` (published 2026-12-30, tagging `d62e464`).
 
 ### Fixed
 
+- `src/repro.py` graded an integer CSV cell as a measurement: `n_months` coming back
+  as 1188 where 1187 was committed landed inside the allowance, because the tolerance
+  is one step in the last written digit and an integer's last digit is the ones place.
+  The README has always promised counts get no allowance, and the JSON path honoured
+  it — integers parse as `int`, not `Decimal` — but a CSV is all strings, so nothing
+  distinguished a count from a float. Cells written without a fractional digit are now
+  exact, which also covers the publication-year column. Four new cases in
+  `tests/test_repro.py` pin it (38 in the file, 96 collected).
+- Related: a cell or field that turned into `nan` made the comparator raise
+  `TypeError: conversion from str to Decimal is not supported` instead of reporting
+  drift — the tolerance asks for one step in a digit that `nan` does not have. A
+  non-finite value is now `NOT_FINITE_WHY` drift, with the same message on both paths.
 - `README.md` published a test count that no checkout produced — 15 against a
   fresh clone's 14 passed + 1 skipped — and nothing failed when the two drifted.
   Now pinned (`5656902`, issue #1).
@@ -61,6 +73,12 @@ Work on `main` after `v1.0.0` (published 2026-12-30, tagging `d62e464`).
 
 ### Changed
 
+- The `reproduce` job's receipt step passes `--pipeline-seconds` through two explicit
+  branches instead of an unquoted split variable: the old form relies on the shell
+  word-splitting `${timing:-}`, which bash does and zsh does not, so replaying the step
+  outside a runner failed with `unrecognized arguments: --pipeline-seconds 255`. Both
+  branches, both summary renderings and the drift table were then replayed locally
+  against a rebuild in a scratch directory.
 - Import blocks sorted; `from src import stats as st` removed from
   `tests/test_analysis.py` as unused (`7899df8`). No behaviour change; the suite
   reported 56 passed, 1 skipped before and after.
